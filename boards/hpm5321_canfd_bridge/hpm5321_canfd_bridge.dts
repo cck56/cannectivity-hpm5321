@@ -1,0 +1,145 @@
+/dts-v1/;
+
+#include <hpmicro/hpm5321.dtsi>
+#include "hpm5321_canfd_bridge-pinctrl.dtsi"
+
+/ {
+    model = "HPMicro HPM5321 CAN-FD Bridge";
+    compatible = "hpmicro,hpm5321-canfd-bridge";
+
+    aliases {
+        led0 = &led0;
+    };
+
+	chosen {
+		zephyr,console = &uart0;
+		zephyr,shell-uart = &uart0;
+		zephyr,sram = &dlm;
+		zephyr,flash = &flash0;
+		zephyr,itcm = &ilm;
+		zephyr,dtcm = &dlm;
+		zephyr,code-partition = &slot0_partition;
+		zephyr,canbus = &mcan3;
+	};
+
+	leds {
+		compatible = "gpio-leds";
+		led0: led0 {
+			gpios = <&gpioa 23 GPIO_ACTIVE_LOW>;
+		};
+
+		led_can3_state: led_can3_state {
+			gpios = <&gpioa 27 GPIO_ACTIVE_LOW>;
+			label = "CAN3 State";
+		};
+		led_can3_err: led_can3_err {
+			gpios = <&gpioa 28 GPIO_ACTIVE_LOW>;
+			label = "CAN3 Error";
+		};
+
+		led_can2_state: led_can2_state {
+			gpios = <&gpioa 29 GPIO_ACTIVE_LOW>;
+			label = "CAN2 State";
+		};
+		led_can2_err: led_can2_err {
+			gpios = <&gpioa 30 GPIO_ACTIVE_LOW>;
+			label = "CAN2 Error";
+		};
+	};
+
+	cannectivity: cannectivity {
+		compatible = "cannectivity";
+
+		channel0 {
+			compatible = "cannectivity-channel";
+			can-controller = <&mcan3>;
+			state-led = <&led_can3_state>;
+			error-led = <&led_can3_err>;
+			termination-gpios = <&gpiob 11 GPIO_ACTIVE_HIGH>;
+		};
+
+		channel1 {
+			compatible = "cannectivity-channel";
+			can-controller = <&mcan2>;
+			state-led = <&led_can2_state>;
+			error-led = <&led_can2_err>;
+			termination-gpios = <&gpioa 31 GPIO_ACTIVE_HIGH>;
+		};
+	};
+};
+
+&hdma {
+	status = "okay";
+};
+
+cherryusb_usb0: &usb0 {
+    compatible = "hpmicro,hpm-cherryusb";
+    status = "okay";
+    pinctrl-0 = <&pinmux_usb0_board>;
+    pinctrl-names = "default";
+};
+
+&mcan0 {
+    status = "disabled";
+    /* pinctrl not defined - see pinctrl.dtsi for alternatives */
+};
+
+&mcan1 {
+    status = "disabled";
+    /* pinctrl not defined - see pinctrl.dtsi for alternatives */
+};
+
+&mcan2 {
+	status = "okay";
+	pinctrl-0 = <&pinmux_can2_board>;
+	pinctrl-names = "default";
+};
+
+&mcan3 {
+	status = "okay";
+	pinctrl-0 = <&pinmux_can3_board>;
+	pinctrl-names = "default";
+};
+
+&uart0 {
+    status = "okay";
+    current-speed = <115200>;
+    pinctrl-0 = <&pinmux_uart0_board>;
+    pinctrl-names = "default";
+};
+
+&gpioa {
+	status = "okay";
+};
+
+&gpiob {
+	status = "okay";
+};
+
+&xpi0 {
+	status = "okay";
+	flash0: flash@0 {
+		compatible = "soc-nv-flash";
+		reg = <0x80000000 DT_SIZE_M(1)>;
+		status = "okay";
+		erase-block-size = <4096>;
+		write-block-size = <1>;
+
+		partitions {
+			compatible = "fixed-partitions";
+			#address-cells = <1>;
+			#size-cells = <1>;
+
+			boot_header: partition@1000 {
+				label = "boot-header";
+				reg = <0x1000 0x2000>;
+				read-only;
+			};
+
+			slot0_partition: partition@3000 {
+				label = "image-0";
+				reg = <0x3000 (DT_SIZE_M(1) - 0x3000)>;
+			};
+		};
+	};
+};

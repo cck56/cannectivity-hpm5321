@@ -1,0 +1,14 @@
+.west/
+sdk_env/
+build/
+zephyr/
+sdk_glue/
+modules/*
+!modules/
+!modules/hpm5321/
+!modules/hpm5321/**
+zephyr-sdk-*/
+
+# Editor
+.vscode/
+*~

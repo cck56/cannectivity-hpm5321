@@ -1,0 +1,21 @@
+identifier: hpm5321_canfd_bridge
+name: HPMicro HPM5321 CAN-FD Bridge
+type: mcu
+arch: riscv
+toolchain:
+  - zephyr
+  - cross-compile
+ram: 128
+flash: 1024
+supported:
+  - gpio
+  - uart
+  - dma
+  - can
+  - mcan
+  - usbd
+  - cherryusb
+testing:
+  ignore_tags:
+    - bluetooth
+vendor: custom

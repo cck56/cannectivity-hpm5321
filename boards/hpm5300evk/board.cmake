@@ -1,0 +1,1 @@
+set_property(GLOBAL PROPERTY ZEPHYR_BOARD hpm5300evk)

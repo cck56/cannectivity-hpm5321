@@ -1,0 +1,5 @@
+board:
+  name: hpm5321_canfd_bridge
+  vendor: custom
+  socs:
+    - name: hpm5321

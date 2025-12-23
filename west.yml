@@ -1,0 +1,21 @@
+manifest:
+  version: "1.0"
+
+  remotes:
+    - name: cck56
+      url-base: https://github.com/cck56
+
+  projects:
+    - name: zephyr_sdk_glue
+      remote: cck56
+      revision: hpm5321
+      path: sdk_glue
+      import: true
+    - name: cannectivity
+      remote: cck56
+      revision: main
+      path: modules/cannectivity
+
+  self:
+    path: .
+

@@ -1,0 +1,6 @@
+config BOARD_HPM5321_CANFD_BRIDGE
+	bool "HPM5321 USB-to-dual-CAN-FD bridge"
+	select SOC_HPM5321
+	select ZEPHYR_HPM_SDK_MODULE
+
+

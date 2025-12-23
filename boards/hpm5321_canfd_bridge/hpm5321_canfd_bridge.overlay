@@ -1,0 +1,73 @@
+#include <zephyr/dt-bindings/gpio/gpio.h>
+
+/ {
+	chosen {
+		zephyr,canbus = &mcan3;
+	};
+
+	aliases {
+		watchdog0 = &ewdg0;
+	};
+
+	leds {
+		compatible = "gpio-leds";
+
+		led_can3_state: led_can3_state {
+			gpios = <&gpioa 27 GPIO_ACTIVE_LOW>;
+			label = "CAN3 State";
+		};
+		led_can3_err: led_can3_err {
+			gpios = <&gpioa 28 GPIO_ACTIVE_LOW>;
+			label = "CAN3 Error";
+		};
+
+		led_can2_state: led_can2_state {
+			gpios = <&gpioa 29 GPIO_ACTIVE_LOW>;
+			label = "CAN2 State";
+		};
+		led_can2_err: led_can2_err {
+			gpios = <&gpioa 30 GPIO_ACTIVE_LOW>;
+			label = "CAN2 Error";
+		};
+	};
+
+	cannectivity: cannectivity {
+		compatible = "cannectivity";
+
+		channel0 {
+			compatible = "cannectivity-channel";
+			can-controller = <&mcan3>;
+			state-led = <&led_can3_state>;
+			error-led = <&led_can3_err>;
+			termination-gpios = <&gpiob 11 GPIO_ACTIVE_HIGH>;
+		};
+
+		channel1 {
+			compatible = "cannectivity-channel";
+			can-controller = <&mcan2>;
+			state-led = <&led_can2_state>;
+			error-led = <&led_can2_err>;
+			termination-gpios = <&gpioa 31 GPIO_ACTIVE_HIGH>;
+		};
+	};
+};
+
+&cherryusb_usb0 {
+	status = "okay";
+};
+
+&mcan3 {
+	status = "okay";
+};
+
+&mcan2 {
+	status = "okay";
+	pinctrl-0 = <&pinmux_can2_board>;
+	pinctrl-names = "default";
+};
+
+&ewdg0 {
+	status = "okay";
+	clk-source = "osc32k";
+	timeout-ms = <2000>;
+};

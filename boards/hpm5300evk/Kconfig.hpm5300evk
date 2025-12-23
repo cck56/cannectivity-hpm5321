@@ -1,0 +1,4 @@
+config BOARD_HPM5300EVK
+	bool "HPMicro HPM5300EVK"
+	select SOC_HPM5321
+	select ZEPHYR_HPM_SDK_MODULE

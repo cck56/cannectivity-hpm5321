@@ -1,0 +1,113 @@
+/dts-v1/;
+
+#include <hpmicro/hpm5321.dtsi>
+#include "hpm5300evk-pinctrl.dtsi"
+
+/ {
+    model = "HPMicro HPM5300EVK";
+    compatible = "hpmicro,hpm5300evk";
+
+    aliases {
+        led0 = &led0;
+    };
+
+	chosen {
+		zephyr,console = &uart0;
+		zephyr,shell-uart = &uart0;
+		zephyr,sram = &dlm;
+		zephyr,flash = &flash0;
+		zephyr,itcm = &ilm;
+		zephyr,dtcm = &dlm;
+		zephyr,code-partition = &slot0_partition;
+		zephyr,canbus = &mcan3;
+	};
+
+	leds {
+		compatible = "gpio-leds";
+		led0: led0 {
+			gpios = <&gpioa 23 GPIO_ACTIVE_LOW>;
+		};
+	};
+
+	cannectivity: cannectivity {
+		compatible = "cannectivity";
+
+		channel0: channel0 {
+			compatible = "cannectivity-channel";
+			can-controller = <&mcan3>;
+			state-led = <&led0>;
+		};
+	};
+};
+
+&hdma {
+	status = "okay";
+};
+
+cherryusb_usb0: &usb0 {
+    compatible = "hpmicro,hpm-cherryusb";
+    status = "okay";
+    pinctrl-0 = <&pinmux_usb0_board>;
+    pinctrl-names = "default";
+};
+
+&mcan0 {
+    status = "disabled";
+};
+
+&mcan1 {
+    status = "disabled";
+};
+
+&mcan2 {
+    status = "disabled";
+};
+
+&mcan3 {
+	status = "okay";
+	pinctrl-0 = <&pinmux_can3_board>;
+	pinctrl-names = "default";
+};
+
+&uart0 {
+    status = "okay";
+    current-speed = <115200>;
+    pinctrl-0 = <&pinmux_uart0_board>;
+    pinctrl-names = "default";
+};
+
+&gpioa {
+	status = "okay";
+};
+
+&gpiob {
+	status = "okay";
+};
+
+&xpi0 {
+	status = "okay";
+	flash0: flash@0 {
+		compatible = "soc-nv-flash";
+		reg = <0x80000000 DT_SIZE_M(1)>;
+		status = "okay";
+		erase-block-size = <4096>;
+		write-block-size = <1>;
+
+		partitions {
+			compatible = "fixed-partitions";
+			#address-cells = <1>;
+			#size-cells = <1>;
+
+			boot_header: partition@1000 {
+				label = "boot-header";
+				reg = <0x1000 0x2000>;
+				read-only;
+			};
+
+			slot0_partition: partition@3000 {
+				label = "image-0";
+				reg = <0x3000 (DT_SIZE_M(1) - 0x3000)>;
+			};
+		};
+	};
+};

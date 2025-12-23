@@ -1,0 +1,15 @@
+if BOARD_HPM5300EVK
+
+config HEAP_MEM_POOL_SIZE
+	default 16384
+
+config BUILD_OUTPUT_HEX
+	default y
+
+config UART_INTERRUPT_DRIVEN
+	default y
+
+config MCAN_HPMICRO
+	default n
+
+endif

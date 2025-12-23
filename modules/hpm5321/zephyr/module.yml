@@ -1,0 +1,5 @@
+name: hpm5321
+build:
+  cmake: .
+  kconfig: Kconfig
+

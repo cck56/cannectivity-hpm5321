@@ -1,0 +1,6 @@
+config CAN_HPM5321
+    bool
+    default y
+    select CAN
+    select CAN_MCAN
+    select HAS_HPMSDK_MCAN

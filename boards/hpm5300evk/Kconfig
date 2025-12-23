@@ -1,0 +1,15 @@
+if BOARD_HPM5300EVK
+
+menu "HPM5300EVK Options"
+
+config HPMICRO_BOARD_SUPPORT_USB
+    bool "Enable USB support"
+    default y
+
+config HPMICRO_BOARD_SUPPORT_CAN
+    bool "Enable CAN support"
+    default y
+
+endmenu
+
+endif # BOARD_HPM5300EVK

@@ -1,0 +1,141 @@
+# Copyright (c) 2025
+# SPDX-License-Identifier: Apache-2.0
+
+menu "CANnectivity"
+
+module = CANNECTIVITY
+module-str = CANnectivity
+source "subsys/logging/Kconfig.template.log_config"
+
+config CANNECTIVITY_BOOT_BANNER
+	bool "CANnectivity boot banner"
+	default y if BOOT_BANNER
+	select PRINTK
+	help
+	  Print the CANnectivity firmware version during boot up.
+
+config CANNECTIVITY_USB_MANUFACTURER
+	string "USB device manufacturer string"
+	default "HPM5321 CANnectivity"
+	help
+	  USB device manufacturer string.
+
+config CANNECTIVITY_USB_PRODUCT
+	string "USB device product string"
+	default "HPM5321 USB to CAN-FD adapter"
+	help
+	  USB device product string.
+
+config CANNECTIVITY_USB_VID
+	hex "USB device Vendor ID (VID)"
+	default 0x1209
+	help
+	  USB device Vendor ID (VID).
+
+config CANNECTIVITY_USB_PID
+	hex "USB device Product ID (PID)"
+	default 0xca01
+	help
+	  USB device Product ID (PID).
+
+config CANNECTIVITY_USB_SELF_POWERED
+	bool "USB device is self-powered"
+	default y
+	help
+	  USB device is self-powered.
+
+config CANNECTIVITY_USB_MAX_POWER
+	int "USB device maximum power"
+	default 125
+	range 0 250
+	help
+	  USB maximum current draw in milliampere (mA) divided by 2.
+	  A value of 125 results in a maximum current draw value of 250 mA.
+
+config CANNECTIVITY_CHERRYUSB_DEBUG
+	bool "Enable CherryUSB low-level debug logging"
+	default n
+	help
+	  Enable verbose CherryUSB core logging (e.g. [D/usbd_core] ...).
+
+config CANNECTIVITY_CHERRYUSB_SETUP_LOG
+	bool "Log every USB SETUP packet (EP0)"
+	default n
+	depends on CANNECTIVITY_CHERRYUSB_DEBUG
+	help
+	  Log every USB control transfer SETUP packet and EP0 data stage.
+
+config CANNECTIVITY_MAX_CHANNELS
+	int "Maximum number of supported channels"
+	default 1
+	range 1 4
+	help
+	  Maximum number of supported CAN channels.
+
+config CANNECTIVITY_LED
+	bool "LED support"
+	default y if $(dt_alias_enabled,led0)
+	select GPIO
+	help
+	  Enable support for CAN channel status/activity LEDs.
+
+config CANNECTIVITY_TERMINATION_GPIO
+	bool "CAN bus termination resistor support"
+	default y
+	depends on $(dt_compat_any_has_prop,cannectivity-channel,termination-gpios)
+	select GPIO
+	help
+	  Enable support for GPIO-controlled CAN bus termination resistors.
+
+# CherryUSB uses USB_DEVICE_GS_USB_TERMINATION for feature flag  
+config USB_DEVICE_GS_USB_TERMINATION
+	bool
+	default y
+	depends on CANNECTIVITY_TERMINATION_GPIO
+
+config CANNECTIVITY_TERMINATION_DEFAULT_ON
+	bool "Enable CAN bus termination resistors on boot-up"
+	default y
+	depends on CANNECTIVITY_TERMINATION_GPIO
+	help
+	  Enable CAN bus termination resistors on boot-up.
+
+config CANNECTIVITY_TIMESTAMP
+	bool
+	help
+	  Hidden config enabled by timestamp backends.
+
+config CANNECTIVITY_HPM_MCAN_TSU
+	bool "Use HPMicro MCAN TSU for timestamps"
+	default y
+	select CANNECTIVITY_TIMESTAMP
+	help
+	  Use the HPMicro MCAN Timestamp Unit (TSU) for hardware timestamps.
+	  The TSU provides 64-bit timestamps with per-MCAN independence,
+	  zero software overhead, and microsecond precision.
+
+config CANNECTIVITY_TIMESTAMP_UPTIME
+	bool "Use system uptime for timestamps"
+	default y
+	depends on !CANNECTIVITY_HPM_MCAN_TSU
+	depends on TIMER_HAS_64BIT_CYCLE_COUNTER
+	select CANNECTIVITY_TIMESTAMP
+	help
+	  Use Zephyr's k_cycle_get_64() for timestamps. Fallback when
+	  hardware timestamp unit is not available.
+
+# CherryUSB uses these for feature flags
+config USB_DEVICE_GS_USB_TIMESTAMP
+	bool
+	default y
+	depends on CANNECTIVITY_TIMESTAMP
+
+config USBD_GS_USB_TIMESTAMP
+	bool
+	default y
+	depends on CANNECTIVITY_TIMESTAMP
+
+endmenu
+
+source "Kconfig.zephyr"
+

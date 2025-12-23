@@ -1,0 +1,5 @@
+board:
+  name: hpm5300evk
+  vendor: hpmicro
+  socs:
+    - name: hpm5321
